@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Frame | My Gallery</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #090909;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 8%;
+    border-bottom: 1px solid #222;
+}
+
+.logo {
+    color: white;
+    font-size: 23px;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: #b89a70;
+}
+
+.nav-text {
+    color: #777;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+.gallery-container {
+    max-width: 1150px;
+    width: 88%;
+    margin: auto;
+}
+
+.intro {
+    margin: 65px 0 35px;
+}
+
+.eyebrow {
+    color: #b89a70;
+    font-size: 11px;
+    letter-spacing: 4px;
+    margin-bottom: 15px;
+}
+
+.intro h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 6vw, 65px);
+    font-weight: 500;
+}
+
+.intro h1 span {
+    color: #b89a70;
+}
+
+.subtitle {
+    color: #888;
+    margin-top: 12px;
+}
+
+.image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 560px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: #171717;
+}
+
+.image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.45s ease, transform 0.8s ease;
+}
+
+.image-wrapper img.changing {
+    opacity: 0;
+    transform: scale(1.035);
+}
+
+.image-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.55), transparent 35%);
+    pointer-events: none;
+}
+
+.image-info {
+    position: absolute;
+    bottom: 25px;
+    left: 30px;
+    right: 30px;
+    display: flex;
+    justify-content: space-between;
+    color: white;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.5);
+    color: white;
+    border: 1px solid #777;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.3s;
+}
+
+.nav-btn:hover {
+    background: #b89a70;
+    color: black;
+}
+
+.prev { left: 20px; }
+.next { right: 20px; }
+
+.fullscreen-btn {
+    position: absolute;
+    right: 25px;
+    top: 25px;
+    padding: 11px 16px;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid #777;
+    color: white;
+    font-size: 10px;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.fullscreen-btn:hover {
+    background: #b89a70;
+    color: black;
+}
+
+.image-wrapper:fullscreen {
+    width: 100%;
+    height: 100vh;
+    border-radius: 0;
+    background: #000;
+}
+
+.image-wrapper:fullscreen img {
+    object-fit: contain;
+}
+
+.controls {
+    margin-top: 22px;
+}
+
+.slide-status {
+    display: flex;
+    justify-content: space-between;
+    color: #999;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+#autoText {
+    color: #b89a70;
+}
+
+.progress-track {
+    height: 2px;
+    background: #333;
+    margin-top: 15px;
+}
+
+#progressBar {
+    height: 100%;
+    width: 0%;
+    background: #b89a70;
+}
+
+.control-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+}
+
+#playBtn {
+    background: transparent;
+    border: 1px solid #555;
+    color: white;
+    padding: 11px 17px;
+    cursor: pointer;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+#playBtn:hover {
+    border-color: #b89a70;
+    color: #b89a70;
+}
+
+.control-buttons span {
+    font-size: 10px;
+    color: #777;
+    letter-spacing: 2px;
+}
+
+.thumbnail-section {
+    margin-top: 55px;
+}
+
+.thumbnail-section > p {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #ddd;
+    margin-bottom: 20px;
+}
+
+.thumbnail-section > p span {
+    color: #777;
+    float: right;
+}
+
+.thumbnails {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+}
+
+.thumb {
+    width: 120px;
+    height: 80px;
+    flex-shrink: 0;
+    object-fit: cover;
+    opacity: 0.4;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: 0.3s;
+}
+
+.thumb:hover { opacity: 0.8; }
+
+.thumb.active {
+    opacity: 1;
+    border: 2px solid #b89a70;
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 80px 0 30px;
+    padding-top: 20px;
+    border-top: 1px solid #222;
+    color: #666;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+@media (max-width: 650px) {
+    .navbar { padding: 20px 5%; }
+
+    .nav-text {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .gallery-container { width: 92%; }
+
+    .intro { margin-top: 45px; }
+
+    .image-wrapper { height: 380px; }
+
+    .nav-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 14px;
+    }
+
+    .prev { left: 10px; }
+    .next { right: 10px; }
+
+    .fullscreen-btn {
+        top: 12px;
+        right: 12px;
+        padding: 9px;
+        font-size: 8px;
+    }
+
+    .image-info {
+        left: 15px;
+        right: 15px;
+        bottom: 15px;
+        font-size: 8px;
+    }
+
+    .control-buttons span { display: none; }
+
+    .thumb {
+        width: 90px;
+        height: 65px;
+    }
+
+    footer {
+        flex-direction: column;
+        font-size: 8px;
+        margin-top: 55px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="#" class="logo">DARK<span>FRAME.</span></a>
+    <div class="nav-text">PERSONAL PHOTOGRAPHY</div>
+</header>
+
+<main class="gallery-container">
+
+    <section class="intro">
+        <p class="eyebrow">A COLLECTION OF MEMORIES</p>
+        <h1>Captured <span>Moments.</span></h1>
+        <p class="subtitle">Every picture tells a story.</p>
+    </section>
+
+    <section class="gallery">
+
+        <div class="image-wrapper" id="imageWrapper">
+
+            <img src="images/photo1.jpg" id="mainImage"
+                 alt="Gallery photograph">
+
+            <div class="image-overlay"></div>
+
+            <div class="image-info">
+                <span id="photoNumber">01 / 05</span>
+                <span>MY COLLECTION</span>
+            </div>
+
+            <button class="nav-btn prev" id="prevBtn"
+                    aria-label="Previous image">&#10094;</button>
+
+            <button class="nav-btn next" id="nextBtn"
+                    aria-label="Next image">&#10095;</button>
+
+            <button class="fullscreen-btn" id="fullscreenBtn">
+                ⛶ FULL SCREEN
+            </button>
+
+        </div>
+
+        <div class="controls">
+
+            <div class="slide-status">
+                <span id="slideText">01 — PHOTO 01</span>
+                <span id="autoText">AUTO PLAY: ON</span>
+            </div>
+
+            <div class="progress-track">
+                <div id="progressBar"></div>
+            </div>
+
+            <div class="control-buttons">
+                <button id="playBtn">PAUSE SLIDESHOW</button>
+                <span>EXPLORE THE COLLECTION</span>
+            </div>
+
+        </div>
+
+        <div class="thumbnail-section">
+            <p>THE GALLERY <span>05 PHOTOGRAPHS</span></p>
+            <div class="thumbnails" id="thumbnails"></div>
+        </div>
+
+    </section>
+
+    <footer>
+        <p>© 2026 DARK FRAME. ALL RIGHTS RESERVED.</p>
+        <p>MADE WITH CREATIVITY.</p>
+    </footer>
+
+</main>
+
+<script>
+
+// 1. STORE FIVE IMAGES
+const images = [
+    "images/photo1.jpg.jpeg",
+    "images/photo2.jpg.jpeg",
+    "images/photo3.jpg.jpeg",
+    "images/photo4.jpg.jpeg",
+    "images/photo5.jpg.jpeg"
+];
+
+// 2. SELECT HTML ELEMENTS
+
+const mainImage = document.getElementById("mainImage");
+const thumbnails = document.getElementById("thumbnails");
+const photoNumber = document.getElementById("photoNumber");
+const slideText = document.getElementById("slideText");
+const progressBar = document.getElementById("progressBar");
+const playBtn = document.getElementById("playBtn");
+const autoText = document.getElementById("autoText");
+const imageWrapper = document.getElementById("imageWrapper");
+
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const fullscreenBtn = document.getElementById("fullscreenBtn");
+
+// 3. SLIDER SETTINGS
+
+let currentIndex = 0;
+let isPlaying = true;
+
+const slideDuration = 5000;
+let elapsed = 0;
+let lastTime = Date.now();
+let animationTimer = null;
+
+// 4. CREATE THUMBNAILS
+
+images.forEach((image, index) => {
+
+    const thumbnail = document.createElement("img");
+
+    thumbnail.src = image;
+    thumbnail.alt = "Photo " + (index + 1);
+    thumbnail.className = "thumb";
+
+    thumbnail.addEventListener("click", () => {
+        showImage(index);
+    });
+
+    thumbnails.appendChild(thumbnail);
+
+});
+
+// 5. DISPLAY IMAGE
+
+function showImage(index) {
+
+    currentIndex = (index + images.length) % images.length;
+
+    mainImage.classList.add("changing");
+
+    setTimeout(() => {
+
+        mainImage.src = images[currentIndex];
+
+        mainImage.onload = () => {
+            mainImage.classList.remove("changing");
+        };
+
+        if (mainImage.complete) {
+            mainImage.classList.remove("changing");
+        }
+
+    }, 250);
+
+    const number = String(currentIndex + 1).padStart(2, "0");
+
+    photoNumber.textContent =
+        number + " / " + String(images.length).padStart(2, "0");
+
+    slideText.textContent = number + " — PHOTO " + number;
+
+    document.querySelectorAll(".thumb").forEach((thumb, i) => {
+        thumb.classList.toggle("active", i === currentIndex);
+    });
+
+    elapsed = 0;
+    progressBar.style.width = "0%";
+}
+
+// 6. NEXT AND PREVIOUS BUTTONS
+
+function nextImage() {
+    showImage(currentIndex + 1);
+}
+
+function prevImage() {
+    showImage(currentIndex - 1);
+}
+
+nextBtn.addEventListener("click", nextImage);
+prevBtn.addEventListener("click", prevImage);
+
+// 7. AUTOMATIC SLIDESHOW
+
+function startSlideshow() {
+
+    if (animationTimer) {
+        clearInterval(animationTimer);
+    }
+
+    isPlaying = true;
+    playBtn.textContent = "PAUSE SLIDESHOW";
+    autoText.textContent = "AUTO PLAY: ON";
+
+    lastTime = Date.now();
+
+    animationTimer = setInterval(() => {
+
+        const now = Date.now();
+
+        if (isPlaying) {
+
+            elapsed += now - lastTime;
+
+            const progress = Math.min(
+                (elapsed / slideDuration) * 100,
+                100
+            );
+
+            progressBar.style.width = progress + "%";
+
+            if (elapsed >= slideDuration) {
+                nextImage();
+            }
+
+        }
+
+        lastTime = now;
+
+    }, 50);
+}
+
+// 8. PAUSE AND PLAY BUTTON
+
+function toggleSlideshow() {
+
+    isPlaying = !isPlaying;
+
+    if (isPlaying) {
+        playBtn.textContent = "PAUSE SLIDESHOW";
+        autoText.textContent = "AUTO PLAY: ON";
+    } else {
+        playBtn.textContent = "PLAY SLIDESHOW";
+        autoText.textContent = "AUTO PLAY: OFF";
+    }
+
+    lastTime = Date.now();
+}
+
+playBtn.addEventListener("click", toggleSlideshow);
+
+// 9. FULLSCREEN VIEWING
+
+fullscreenBtn.addEventListener("click", async () => {
+
+    try {
+
+        if (!document.fullscreenElement) {
+            await imageWrapper.requestFullscreen();
+        } else {
+            await document.exitFullscreen();
+        }
+
+    } catch (error) {
+        console.log("Fullscreen is not supported:", error);
+    }
+
+});
+
+document.addEventListener("fullscreenchange", () => {
+
+    if (document.fullscreenElement === imageWrapper) {
+        fullscreenBtn.textContent = "EXIT FULL SCREEN";
+    } else {
+        fullscreenBtn.textContent = "⛶ FULL SCREEN";
+    }
+
+});
+
+// 10. KEYBOARD NAVIGATION
+
+document.addEventListener("keydown", (event) => {
+
+    if (event.key === "ArrowRight") {
+        nextImage();
+    }
+
+    if (event.key === "ArrowLeft") {
+        prevImage();
+    }
+
+});
+
+// 11. START GALLERY
+
+showImage(0);
+startSlideshow();
+
+</script>
+
+</body>
+</html>
